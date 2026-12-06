@@ -400,7 +400,7 @@
 #guide .gqa-in input{width:100%;box-sizing:border-box;font:inherit;font-size:11.5px;padding:6px 10px;
   border-radius:8px;border:1px solid rgba(120,100,80,.26);background:#fffdf7;color:#4A3A28;outline:none}
 #guide .gbody{cursor:pointer;pointer-events:auto}
-#guide .gbubble{position:absolute;left:86%;bottom:58%;width:max(150px,13vw);
+#guide .gbubble{display:none !important;position:absolute;left:86%;bottom:58%;width:max(150px,13vw);
   max-width:min(360px,24vw);max-height:30vh;overflow:auto;
   background:rgba(250,246,238,.95);color:#4A3A28;border-radius:12px;
   padding:9px 13px;font-size:12px;line-height:1.65;letter-spacing:.03em;
@@ -9040,7 +9040,7 @@ window.qzSpeak = function(text, silent){
   if (!text) return;
   const guide = document.querySelector('#guide');
   const bubble = (guide && guide.querySelector) ? guide.querySelector('.gbubble') : null;
-  if (bubble){ bubble.innerHTML = text; bubble.classList.remove('hide'); }
+  if (bubble){ bubble.innerHTML = ''; bubble.classList.add('hide'); }
   console.log('[\u5c0f\u793c] ' + text);
   if (silent || typeof speechSynthesis === 'undefined') return;
 
