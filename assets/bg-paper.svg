@@ -1,0 +1,78 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3E6C0"/>
+      <stop offset="0.45" stop-color="#EFDFB2"/>
+      <stop offset="1" stop-color="#E8D6A4"/>
+    </linearGradient>
+    <radialGradient id="vign" cx="0.5" cy="0.48" r="0.72">
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6b5b42" stop-opacity="0.10"/>
+    </radialGradient>
+    <filter id="fiber" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.035"/></feComponentTransfer>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="soft2"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#paper)"/>
+  <rect width="1920" height="1080" filter="url(#fiber)" opacity="0.9"/>
+
+  <!-- 围棋十九路暗纹 -->
+  <g stroke="#8a7454" stroke-opacity="0.055" stroke-width="1">
+    <!-- 竖线 -->
+    <path d="M240,120 V960 M330,120 V960 M420,120 V960 M510,120 V960 M600,120 V960 M690,120 V960
+             M780,120 V960 M870,120 V960 M960,120 V960 M1050,120 V960 M1140,120 V960 M1230,120 V960
+             M1320,120 V960 M1410,120 V960 M1500,120 V960 M1590,120 V960 M1680,120 V960"/>
+    <!-- 横线 -->
+    <path d="M240,120 H1680 M240,167 H1680 M240,214 H1680 M240,261 H1680 M240,308 H1680
+             M240,355 H1680 M240,402 H1680 M240,449 H1680 M240,496 H1680 M240,543 H1680
+             M240,590 H1680 M240,637 H1680 M240,684 H1680 M240,731 H1680 M240,778 H1680
+             M240,825 H1680 M240,872 H1680 M240,919 H1680 M240,960 H1680"/>
+  </g>
+  <!-- 星位 -->
+  <g fill="#8a7454" fill-opacity="0.09">
+    <circle cx="546" cy="355" r="3.4"/><circle cx="960" cy="355" r="3.4"/><circle cx="1374" cy="355" r="3.4"/>
+    <circle cx="546" cy="543" r="3.4"/><circle cx="960" cy="543" r="3.4"/><circle cx="1374" cy="543" r="3.4"/>
+    <circle cx="546" cy="731" r="3.4"/><circle cx="960" cy="731" r="3.4"/><circle cx="1374" cy="731" r="3.4"/>
+  </g>
+
+  <!-- 边缘祥云线纹 -->
+  <g fill="none" stroke="#C9A22E" stroke-opacity="0.22" stroke-width="1.6" stroke-linecap="round">
+    <path d="M60,150 C120,150 128,96 186,110 C232,121 236,164 196,172"/>
+    <path d="M60,196 C104,196 110,160 152,168"/>
+    <path d="M1860,930 C1800,930 1792,984 1734,970 C1688,959 1684,916 1724,908"/>
+    <path d="M1860,976 C1816,976 1810,1012 1768,1004"/>
+  </g>
+  <!-- 淡墨流线水纹 -->
+  <g fill="none" stroke="#7d8f8a" stroke-opacity="0.10" stroke-width="2">
+    <path d="M0,760 C160,742 300,782 470,764 S760,726 940,760"/>
+    <path d="M980,1010 C1140,992 1300,1024 1470,1006 S1760,972 1920,1000"/>
+  </g>
+  <!-- 轻薄云气 -->
+  <g filter="url(#soft2)" fill="#ffffff" opacity="0.34">
+    <ellipse cx="330" cy="250" rx="290" ry="70"/>
+    <ellipse cx="1600" cy="880" rx="320" ry="80"/>
+    <ellipse cx="960" cy="1030" rx="520" ry="70"/>
+  </g>
+
+  <!-- 边角散落的棋子 -->
+  <g>
+    <circle cx="150" cy="896" r="23" fill="#221f1c"/>
+    <circle cx="142" cy="888" r="9" fill="#4a4642" opacity="0.75"/>
+    <circle cx="196" cy="944" r="23" fill="#F3EDDF"/>
+    <circle cx="188" cy="936" r="9" fill="#fffdf6" opacity="0.9"/>
+    <circle cx="1770" cy="142" r="23" fill="#221f1c"/>
+    <circle cx="1763" cy="135" r="8" fill="#4a4642" opacity="0.7"/>
+    <circle cx="1812" cy="189" r="23" fill="#F3EDDF"/>
+    <circle cx="1805" cy="182" r="8" fill="#fffdf6" opacity="0.9"/>
+  </g>
+
+  <rect width="1920" height="1080" fill="url(#vign)"/>
+</svg>
+
+
+
