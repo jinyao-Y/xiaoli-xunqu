@@ -320,6 +320,8 @@
 
   .hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;
     font-size:10.5px;letter-spacing:.16em;color:rgba(242,230,207,.4);pointer-events:none}
+  #btnBgm.off{opacity:.55}
+  #btnBgm{letter-spacing:.02em}
   .toolbar{position:absolute;left:14px;bottom:12px;z-index:6;display:flex;gap:6px}
   .toolbar button{font-family:inherit;font-size:11px;letter-spacing:.08em;cursor:pointer;
     padding:6px 11px;border-radius:999px;border:1px solid rgba(43,38,32,.16);
@@ -583,10 +585,12 @@ body.mist #stage canvas{transform:scale(.52) !important}
     </div>
   </header>
 
-  <div class="toolbar">
+  <audio id="bgm" loop preload="auto" src="assets/audio/jiangtianxiao.mp3"></audio>
+<div class="toolbar">
     <button id="btnReset" type="button">回到全景</button>
     <button id="btnRotate" type="button">自动环绕</button>
     <button id="btnLog" type="button">日志</button>
+  <button id="btnBgm" type="button" title="背景音乐">♪ 音乐</button>
   </div>
 
   <div class="hint">拖动旋转 · 滚轮/双指缩放 · 点击建筑</div>
@@ -8947,6 +8951,57 @@ setTimeout(function(){
     }
   } catch (e){}
 }, 0);
+
+/* 背景音乐：《江天晓》关大洲 —— 首次交互后淡入播放 */
+(function(){
+  const audio = document.getElementById('bgm');
+  if (!audio) return;
+  let started = false, muted = false;
+  audio.volume = 0;
+
+  function fadeTo(target, ms){
+    const step = 40, delta = (target - audio.volume) / (ms / step);
+    const t = setInterval(() => {
+      let v = audio.volume + delta;
+      if ((delta > 0 && v >= target) || (delta < 0 && v <= target)){ v = target; clearInterval(t); }
+      audio.volume = Math.max(0, Math.min(1, v));
+    }, step);
+  }
+
+  function start(){
+    if (started || muted) return;
+    started = true;
+    const pr = audio.play();
+    if (pr && pr.catch) pr.catch(() => { started = false; console.warn('[BGM] 需要用户交互后才能播放'); return; });
+    fadeTo(0.32, 2500);
+    console.log('[BGM] 开始播放');
+  }
+
+  window.qzStartBgm = start;
+
+  // 封面开门时启动
+  document.addEventListener('pointerdown', start, { once: true, capture: true });
+
+  // 开关
+  window.qzToggleBgm = function(){
+    const btn = document.getElementById('btnBgm');
+    if (audio.paused || muted){
+      muted = false;
+      audio.play().then(() => fadeTo(0.32, 900)).catch(() => {});
+      if (btn){ btn.textContent = '♪ 音乐'; btn.classList.remove('off'); }
+      console.log('[BGM] 开启');
+    } else {
+      muted = true;
+      fadeTo(0, 700);
+      setTimeout(() => { audio.pause(); }, 720);
+      if (btn){ btn.textContent = '♪ 静音'; btn.classList.add('off'); }
+      console.log('[BGM] 关闭');
+    }
+  };
+
+  const btn = document.getElementById('btnBgm');
+  if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); window.qzToggleBgm(); });
+})();
 
 /* 关闭面板时停止数字人播报 */
 window.qzStopSpeak = function(){
