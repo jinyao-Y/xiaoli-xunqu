@@ -654,6 +654,9 @@ const QZ_BOUNDARY = [[28.25,11.43],[42.09,8.87],[49.36,3.42],[46.72,2.07],[49.36
   } catch (e){}
 })();
 
+window.__BUILD = 'v3-qa-bgm-2026-12-07';
+console.log('%c[小礼寻衢] 版本 ' + window.__BUILD, 'color:#B08A55;font-weight:600');
+
 const $ = (s) => document.querySelector(s);
 window.onerror = function(msg, src, line, col, err){
   try {
@@ -9016,12 +9019,18 @@ setTimeout(function(){
     console.log('[小礼问答] ' + kind + ' → ' + text);
   }
 
-  // 点击立绘：开关面板
-  body.addEventListener('click', (e) => {
-    e.stopPropagation();
+  // 手动开关（可在控制台调用：qzToggleQA()）
+  window.qzToggleQA = function(){
     guide.classList.toggle('qa');
-    console.log('[小礼问答] 面板 ' + (guide.classList.contains('qa') ? '打开' : '关闭'));
-  });
+    const on = guide.classList.contains('qa');
+    console.log('[小礼问答] 面板 ' + (on ? '打开' : '关闭'));
+    return on;
+  };
+
+  // 点击立绘：开关面板（click + pointerup 双绑定，兼容触屏）
+  const toggle = (e) => { if (e && e.stopPropagation) e.stopPropagation(); window.qzToggleQA(); };
+  body.addEventListener('click', toggle);
+  body.addEventListener('pointerup', toggle);
 
   // 快捷问题
   if (qa){
