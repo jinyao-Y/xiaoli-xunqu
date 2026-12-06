@@ -388,7 +388,7 @@
 #guide .gbody{display:block;height:100%;width:auto;animation:guideBob 4.4s ease-in-out infinite;
   filter:drop-shadow(0 14px 26px rgba(30,20,14,.35))}
 @keyframes guideBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-#guide .gqa{position:absolute;left:80%;bottom:70%;width:max(210px,17vw);display:none;
+#guide .gqa{position:fixed;left:calc(2.6% + 55px);bottom:11vh;width:max(210px,17vw);display:none;
   background:#F6E8C4;border:1.5px solid #C9A96E;border-radius:14px;
   padding:12px 13px;box-shadow:0 16px 34px rgba(60,45,30,.30),inset 0 0 0 1px #FFF6DF;
   pointer-events:auto}
@@ -655,6 +655,21 @@ const QZ_BOUNDARY = [[28.25,11.43],[42.09,8.87],[49.36,3.42],[46.72,2.07],[49.36
 })();
 
 window.__BUILD = 'v3-qa-bgm-2026-12-07';
+/* 右下角版本角标：不用开发者工具也能确认线上版本 */
+setTimeout(function(){
+  try {
+    if (document.getElementById('vt')) return;
+    const v = document.createElement('div');
+    v.id = 'vt';
+    v.textContent = (window.__BUILD || '').replace('v3-qa-bgm-', 'v');
+    v.style.cssText = 'position:fixed;right:10px;bottom:8px;z-index:9998;' +
+      'font:10px/1 system-ui,sans-serif;color:rgba(90,70,40,.45);' +
+      'pointer-events:none;letter-spacing:.06em';
+    document.body.appendChild(v);
+  } catch (e){}
+}, 1200);
+
+
 console.log('%c[小礼寻衢] 版本 ' + window.__BUILD, 'color:#B08A55;font-weight:600');
 
 const $ = (s) => document.querySelector(s);
@@ -9027,10 +9042,19 @@ setTimeout(function(){
     return on;
   };
 
-  // 点击立绘：开关面板（click + pointerup 双绑定，兼容触屏）
-  const toggle = (e) => { if (e && e.stopPropagation) e.stopPropagation(); window.qzToggleQA(); };
-  body.addEventListener('click', toggle);
-  body.addEventListener('pointerup', toggle);
+  // 点击立绘：开关面板
+  // 用捕获阶段在 document 上判断，绕开任何上层元素拦截
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#guideQA')) return;          // 面板内部点击不处理
+    if (t.closest('.gbody')){ window.qzToggleQA(); }
+  }, true);
+  // 兜底：click 也绑一次
+  body.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!guide.classList.contains('qa')) window.qzToggleQA();
+  });
 
   // 快捷问题
   if (qa){
