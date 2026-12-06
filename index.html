@@ -388,17 +388,21 @@
 #guide .gbody{display:block;height:100%;width:auto;animation:guideBob 4.4s ease-in-out infinite;
   filter:drop-shadow(0 14px 26px rgba(30,20,14,.35))}
 @keyframes guideBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-#guide .gqa{position:absolute;left:80%;bottom:70%;width:max(190px,16vw);display:none;
-  background:rgba(250,246,238,.97);border:1px solid rgba(120,100,80,.24);border-radius:12px;
-  padding:10px 11px;box-shadow:0 12px 28px rgba(60,45,30,.22);pointer-events:auto}
+#guide .gqa{position:absolute;left:80%;bottom:70%;width:max(210px,17vw);display:none;
+  background:#F6E8C4;border:1.5px solid #C9A96E;border-radius:14px;
+  padding:12px 13px;box-shadow:0 16px 34px rgba(60,45,30,.30),inset 0 0 0 1px #FFF6DF;
+  pointer-events:auto}
 #guide.qa .gqa{display:block}
-#guide .gqa-title{font-size:11px;color:#8a7561;letter-spacing:.08em;margin-bottom:7px}
+#guide.qa{opacity:1 !important}
+#guide .gqa-title{font-size:11.5px;color:#8A6A38;letter-spacing:.10em;margin-bottom:8px;font-weight:600}
 #guide .gqa button{font:inherit;font-size:11.5px;cursor:pointer;margin:0 5px 6px 0;padding:5px 10px;
-  border-radius:999px;border:1px solid rgba(120,100,80,.26);background:rgba(255,252,245,.9);color:#5b4a36}
+  border-radius:999px;border:1px solid #C9A96E;background:#FFFDF4;color:#5b4a36}
 #guide .gqa button:hover{background:#B08A55;border-color:#B08A55;color:#241F1B}
+#guide .gqa-answer{display:none;margin-top:7px;padding:8px 10px;border-radius:8px;background:#F0DFAE;border:1px solid #C9A96E;font-size:11px;line-height:1.65;color:#43331F;max-height:22vh;overflow:auto}
+#guide .gqa-answer.on{display:block}
 #guide .gqa-in{margin-top:4px}
 #guide .gqa-in input{width:100%;box-sizing:border-box;font:inherit;font-size:11.5px;padding:6px 10px;
-  border-radius:8px;border:1px solid rgba(120,100,80,.26);background:#fffdf7;color:#4A3A28;outline:none}
+  border-radius:8px;border:1px solid #C9A96E;background:#FFFDF4;color:#4A3A28;outline:none}
 #guide .gbody{cursor:pointer;pointer-events:auto}
 #guide .gbubble{display:none !important;position:absolute;left:86%;bottom:58%;width:max(150px,13vw);
   max-width:min(360px,24vw);max-height:30vh;overflow:auto;
@@ -8951,6 +8955,96 @@ setTimeout(function(){
     }
   } catch (e){}
 }, 0);
+
+/* 小礼问答面板：点击立绘展开，回答当前景点的问题 */
+(function(){
+  if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+  const guide = document.getElementById('guide');
+  const body  = guide ? guide.querySelector('.gbody') : null;
+  if (!guide || !body) return;
+
+  // 面板里加一行答案显示区
+  const qa = guide.querySelector('#guideQA');
+  let answerEl = null;
+  if (qa && !qa.querySelector('.gqa-answer')){
+    answerEl = document.createElement('div');
+    answerEl.className = 'gqa-answer';
+    qa.appendChild(answerEl);
+  } else if (qa){
+    answerEl = qa.querySelector('.gqa-answer');
+  }
+
+  function spot(){
+    return (typeof currentSpot !== 'undefined' && currentSpot) ? currentSpot : null;
+  }
+
+  function answer(kind){
+    const sp = spot();
+    if (!sp) return '先点开地图上的景点，我才能回答它的情况。';
+    const id = sp.id;
+    const d = (typeof DATA !== 'undefined') ? DATA[id] : null;
+    const ov = (typeof OVERRIDE !== 'undefined') ? (OVERRIDE[id] || {}) : {};
+    const tabs = (d && d.tabs) || {};
+
+    if (kind.indexOf('门票') >= 0){
+      const t = ov.ticket || (d && d.ticket) || '待核实';
+      return sp.name + '门票：' + t + (ov.ticketNote ? '。' + ov.ticketNote : '');
+    }
+    if (kind.indexOf('开放') >= 0){
+      const h = ov.hours || (tabs['开放时间'] && tabs['开放时间'][0]) || '待核实';
+      const stop = ov.stopTicket || '16:30';
+      return sp.name + '开放时间：' + h + '，停止检票 ' + stop + '。';
+    }
+    if (kind.indexOf('停车') >= 0){
+      const p = (tabs['停车位置'] && tabs['停车位置'][0]) || '附近有停车场';
+      return sp.name + '停车：' + p + '。具体余位可以看停车位置那一页。';
+    }
+    if (kind.indexOf('美食') >= 0){
+      const f = (tabs['附近美食'] || []).slice(0, 3).join('、');
+      return f ? (sp.name + '周边有：' + f + '。完整的可以看附近美食。') : ('可以先看看附近美食那一页。');
+    }
+    if (kind.indexOf('怎么去') >= 0){
+      return sp.name + '的交通路线在卡片里：驾车、公交的时长、过路费、换乘和票价都写了，点导航还能选高德或百度。';
+    }
+    return '这个问题我还在学，先看看卡片里的介绍吧。';
+  }
+
+  function ask(kind){
+    const text = answer(kind);
+    if (answerEl){ answerEl.textContent = text; answerEl.classList.add('on'); }
+    if (typeof window.qzSpeak === 'function') window.qzSpeak(text);
+    console.log('[小礼问答] ' + kind + ' → ' + text);
+  }
+
+  // 点击立绘：开关面板
+  body.addEventListener('click', (e) => {
+    e.stopPropagation();
+    guide.classList.toggle('qa');
+    console.log('[小礼问答] 面板 ' + (guide.classList.contains('qa') ? '打开' : '关闭'));
+  });
+
+  // 快捷问题
+  if (qa){
+    qa.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = e.target.closest('button[data-q]');
+      if (!b) return;
+      ask(b.dataset.q);
+    });
+    const inp = qa.querySelector('#gqain');
+    if (inp){
+      inp.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.stopPropagation();
+        const v = inp.value.trim();
+        if (!v) return;
+        ask(v);
+        inp.value = '';
+      });
+      inp.addEventListener('click', (e) => e.stopPropagation());
+    }
+  }
+})();
 
 /* 背景音乐：《江天晓》关大洲 —— 首次交互后淡入播放 */
 (function(){
