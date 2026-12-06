@@ -150,8 +150,8 @@
   .rt-alt p{margin:5px 0 0;font-size:10px;line-height:1.6;color:rgba(96,80,60,.72)}
   .rt-row .rd .rt-alt{margin-top:3px}
   .rt-row .rnav{margin-left:6px}
-  #pTicket .tk-more{display:block;font-size:10.5px;color:#8a7561;
-    text-decoration:underline dotted;cursor:pointer;margin-top:2px}
+  #pTicket + .tk-more, .tk-more{display:block;font-size:10.5px;line-height:1.4;color:#8a7561;
+    text-decoration:underline dotted;cursor:pointer;margin-top:1px}
   .tk-note{grid-column:1 / -1;font-size:10.5px;line-height:1.6;color:rgba(96,80,60,.72);margin-top:4px}
   .park-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
   .park-refresh{font:inherit;font-size:11px;cursor:pointer;color:#6B5433;
@@ -7496,11 +7496,22 @@ function openSpot(id){
   setHero(id);
   const ov = (typeof OVERRIDE !== 'undefined') ? OVERRIDE[id] : null;
   if (ov && ov.ticketNote && $('#pTicket')){
-    $('#pTicket').innerHTML = ov.ticket +
-      '<a class="tk-more" onclick="qzTicketDetail(event)">（详情）</a>';
-    $('#pTicket').style.whiteSpace = 'normal';
+    $('#pTicket').textContent = ov.ticket;
+    const cell = $('#pTicket').parentElement;
+    let more = cell.querySelector('.tk-more');
+    if (!more){
+      more = document.createElement('a');
+      more.className = 'tk-more';
+      more.textContent = '（详情）';
+      more.onclick = window.qzTicketDetail;
+      cell.appendChild(more);
+    }
   } else {
     $('#pTicket').textContent = (ov && ov.ticket) ? ov.ticket : d.ticket;
+    const old = $('#pTicket').parentElement.querySelector('.tk-more');
+    if (old) old.remove();
+    const oldNote = $('#pTicket').parentElement.querySelector('.tk-note');
+    if (oldNote) oldNote.remove();
   }
   const __sm = (id === 'shimenshan');
   $('#pPark').textContent = __sm ? '-' : (d.park || '—');
